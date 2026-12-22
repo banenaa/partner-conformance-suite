@@ -222,7 +222,16 @@ async function move(c: Context<Env>, type: 'earn' | 'redeem'): Promise<Response>
     throw error
   }
 
-  if (!row) return problem(c, 'insufficient-points')
+  if (!row) {
+    // The guard refused. If this same request was racing itself, the points
+    // are gone because the other copy took them, and by now its row is there:
+    // that is a repeat, not a shortage. The unique index never gets to say so,
+    // because the guard stops the insert before the index is reached.
+    return (
+      (dedupes ? await answerRepeat(c, reference, intent) : null) ??
+      problem(c, 'insufficient-points')
+    )
+  }
   return c.json(view(row))
 }
 
@@ -249,14 +258,12 @@ export async function reverse(c: Context<Env>): Promise<Response> {
   if (original.type === 'reversal') return problem(c, 'not-reversible')
 
   const once = c.var.behaviour.reversesOnce
-  if (once) {
-    const reversed = await c.env.DB.prepare(
-      'SELECT 1 FROM transactions WHERE tenant = ? AND reverses = ?',
-    )
+  const alreadyReversed = async () =>
+    once &&
+    (await c.env.DB.prepare('SELECT 1 FROM transactions WHERE tenant = ? AND reverses = ?')
       .bind(c.var.tenant.id, transactionId)
-      .first()
-    if (reversed) return problem(c, 'already-reversed')
-  }
+      .first()) !== null
+  if (await alreadyReversed()) return problem(c, 'already-reversed')
 
   // Undoing an earn takes the points back, so it needs them to still be there.
   const undoingEarn = original.type === 'earn'
@@ -279,6 +286,13 @@ export async function reverse(c: Context<Env>): Promise<Response> {
     throw error
   }
 
-  if (!row) return problem(c, 'insufficient-points', 'the points earned have since been spent')
+  if (!row) {
+    // As in `move`: the points may be gone because another reversal of this
+    // same transaction, arriving at the same moment, has just taken them back.
+    const again = await answerRepeat(c, reference, intent)
+    if (again) return again
+    if (await alreadyReversed()) return problem(c, 'already-reversed')
+    return problem(c, 'insufficient-points', 'the points earned have since been spent')
+  }
   return c.json(view(row))
 }

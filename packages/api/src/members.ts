@@ -1,6 +1,6 @@
 import { defineCase, type CaseDefinition, type MemberSlot } from '@conformance/cases'
 import { readBalance, targetFor, transportFor, type PartnerVersion } from './partner'
-import { executeCase, type CaseResult } from './runner/execute'
+import { DEFAULT_TIMEOUT_MS, executeCase, type CaseResult } from './runner/execute'
 import type { Bindings, Session } from './types'
 
 /**
@@ -60,8 +60,8 @@ export async function release(
  * Called by whoever has just taken the lock. If a baseline exists it is kept:
  * it is an earlier run's debt, not yet paid, and the balance now is not the one
  * owed. Only the version to restore through is updated. If the balance cannot
- * be read, nothing is written and the answer says so — the cases will read it
- * themselves and fail or time out on their own terms.
+ * be read, nothing is written and the answer is null: the caller must then
+ * send nothing that moves points, because nobody would know what to give back.
  */
 export async function ensureBaseline(
   env: Bindings,
@@ -82,7 +82,10 @@ export async function ensureBaseline(
       .run()
     return existing
   }
-  const balance = await readBalance(env, await targetFor(env, session, version), slot)
+  // The same limit as a case's own read of the balance. With a shorter one, a
+  // partner in between would be too slow here and quick enough to be written to.
+  const target = await targetFor(env, session, version)
+  const balance = await readBalance(env, target, slot, DEFAULT_TIMEOUT_MS)
   if (balance === null) return null
   await env.DB.prepare(
     `INSERT INTO member_baselines (session_id, slot, target, version, recorded_at)

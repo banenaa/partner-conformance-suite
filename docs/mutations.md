@@ -7,7 +7,7 @@ went red, and the message it gave. Every break was reverted after its run.
 When this was last counted, on 8 October 2026, every test in the repository but one had been made to fail by at
 least one row below (the exception is named under "The page"): the 106 in `packages/partner`, the 19 in
 `packages/cases`, the 127 in `packages/api` and the 262 in `packages/ui`. That count has not been redone since,
-and there are now 138 in `packages/api` and 366 in `packages/ui`. The seven tests of `App.tsx` written later
+and there are now 108 in `packages/partner`, 139 in `packages/api` and 366 in `packages/ui`. The seven tests of `App.tsx` written later
 that day had no row until "The page as a whole". A new test is not done until it has a row too.
 
 ## Reference partner
@@ -1104,3 +1104,15 @@ ignores-signature to fail it`.
 | 745 | Only starting a session guarded, as before the move | sessions: refuses every other write from a sibling’s page, though its cookie came along | `/session/secret: expected 200 to be 403`                                                           |
 | 746 | The guard on every write but a lane's next step     | the same                                                                                | `/runs/r/lanes/l/next: expected 404 to be 403`                                                      |
 | 747 | `same-site` let through                             | the same, and refuses a start from another site’s page, and charges it nothing          | `/session/secret: expected 200 to be 403`; `{"sec-fetch-site":"same-site"}: expected 201 to be 403` |
+
+## Races for the last points, and a balance that cannot be read
+
+| #   | Mutation                                                      | Caught by                                                                                      | Failure                                              |
+| --- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| 748 | A redemption the guard refused not looked up again            | points: answers a repeat racing the redemption that spent the balance with that redemption     | `expected [ 200, 422 ] to deeply equal [ 200, 200 ]` |
+| 749 | A reversal the guard refused not looked up again by reference | points: tells the loser of a race for the last points what happened, not that points are short | `expected [ 200, 409 ] to deeply equal [ 200, 200 ]` |
+| 750 | The same, not checked again for an earlier reversal           | the same                                                                                       | `expected [ 200, 422 ] to deeply equal [ 200, 409 ]` |
+| 751 | Writes sent although the balance owed back was not read       | runs: moves nothing while the balance owed back cannot be read, and still gives back the rest  | `expected 'passed' to be 'error'`                    |
+
+- **No test.** That the balance owed back is read with a case's own time limit, ten
+  seconds and not five, is not shown by a test: it would have to wait that long.

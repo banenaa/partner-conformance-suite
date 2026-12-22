@@ -77,7 +77,7 @@ Standard Webhooks publishes ([decision 7](decisions.md#7-the-partners-verifier-i
 3. **Next, per lane.** The browser calls `next` on each lane until it is done.
    Each call claims the lane, and in a member lane takes the member's lock and
    makes sure a baseline exists; then it runs one case — build, sign, send,
-   judge, store.
+   judge, store. Without a baseline, the case may read but not write.
 4. **Give it back.** The last call of a member lane restores the member to its
    baseline, through the partner's API, and lets the member go.
 
