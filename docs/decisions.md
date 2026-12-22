@@ -103,7 +103,10 @@ repeated redemption after the balance has been spent is the original
 redemption, not "insufficient points"; a second reversal after the points have
 gone is "already reversed". Without the lookups, the guard would answer first
 and say the wrong thing — mutations 27 and 37 in
-[mutations.md](mutations.md) show it. The indexes are what make uniqueness
+[mutations.md](mutations.md) show it. A lookup made before the write cannot see
+a copy of the request that arrives at the same moment, though, so when the
+guard refuses, the lookup is made once more before the answer says points are
+short: the copy that got in may be what took them. The indexes are what make uniqueness
 true; the lookups are what make the answers right.
 
 Both races are tested by sending the two requests at once. The redemption test
@@ -493,6 +496,14 @@ wrong number leaves it in place, and whoever holds the member next pays it:
 the end of a later run's lane, or the cron sweep, which every ten minutes takes
 each owed member it can lock and restores it through the version it was last
 used with.
+
+If the balance cannot be read, there is no debt to write down, and so nothing
+may be moved. The lane still runs its case, with a transport that sends reads
+and refuses anything else: the first write ends the case as an error that says
+why, and the next case tries to write the balance down again. Until 22 December
+2026 the lane carried on and moved the points. If a later read worked, the
+balance written down then was one the run had already changed; if the restore
+found nothing written, it reported that nothing was owed.
 
 The restore is itself a case — read the balance, move the difference, read it
 back — so it is signed, timed and recorded like every other, and its reference

@@ -224,6 +224,37 @@ describe('POST /api/runs/:id/lanes/:lane/next', () => {
     expect([first.position, second.position]).toEqual([1, 2])
   })
 
+  it('moves nothing while the balance owed back cannot be read, and still gives back the rest', async () => {
+    const { cookie, run } = await newRun('correct', undefined, [
+      'earn/adds-points',
+      'earn/duplicate-reference',
+    ])
+    let reads = 0
+    const moved: string[] = []
+    const PARTNER = {
+      fetch: (request: Request) => {
+        const { pathname } = new URL(request.url)
+        if (pathname.endsWith('/balance') && ++reads === 1) {
+          return Promise.resolve(new Response('unavailable', { status: 503 }))
+        }
+        if (request.method === 'POST') moved.push(pathname)
+        return toPartner(request)
+      },
+    } as unknown as Fetcher
+    const step = () =>
+      callApi(`/runs/${run.id}/lanes/A/next`, { method: 'POST', headers: { cookie } }, { PARTNER })
+
+    const first = await (await step()).json<NextAnswer>()
+    expect(first.result!.status).toBe('error')
+    expect(moved).toEqual([])
+
+    const second = await (await step()).json<NextAnswer>()
+    expect(second.result!.status).toBe('passed')
+    const last = await (await step()).json<{ restore: { status: string; target: number } }>()
+    expect(last.restore).toMatchObject({ status: 'restored', target: 1000 })
+    expect(await balances(cookie)).toEqual([1000, 1000])
+  })
+
   it('lets only one of two calls on the same lane run the case', async () => {
     const { cookie, run } = await newRun()
     const responses = await Promise.all([next(cookie, run.id, 'A'), next(cookie, run.id, 'A')])

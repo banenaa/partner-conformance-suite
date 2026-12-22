@@ -163,6 +163,20 @@ describe('POST /points/redeem', () => {
    * The case a read-then-write gets wrong: both requests read 1,000, both
    * decide there is enough, both subtract. Here one of them must lose.
    */
+  it('answers a repeat racing the redemption that spent the balance with that redemption', async () => {
+    // Both pass the lookup; the second then fails the balance guard, not the unique index.
+    const { member, send, balance } = await setup()
+    const body = { memberId: member.id, points: 1000, reference: ref() }
+    const responses = await Promise.all([
+      send('/points/redeem', body),
+      send('/points/redeem', body),
+    ])
+    expect(responses.map((r) => r.status)).toEqual([200, 200])
+    const [a, b] = await Promise.all(responses.map((r) => r.json<Tx>()))
+    expect(a!.transactionId).toBe(b!.transactionId)
+    expect(await balance()).toBe(0)
+  })
+
   it('lets only one of two redemptions of the whole balance through', async () => {
     const { member, send, balance } = await setup()
     const redeem = () =>
@@ -254,6 +268,33 @@ describe('POST /points/reversals', () => {
     const statuses = (await Promise.all([reverse(), reverse()])).map((r) => r.status).sort()
     expect(statuses).toEqual([200, 409])
     expect(await balance()).toBe(1000)
+  })
+
+  it('tells the loser of a race for the last points what happened, not that points are short', async () => {
+    const earnAndSpend = async () => {
+      const { member, send, balance } = await setup()
+      const earned = await (
+        await send('/points/earn', { memberId: member.id, points: 200, reference: ref() })
+      ).json<Tx>()
+      await send('/points/redeem', { memberId: member.id, points: 1000, reference: ref() })
+      const reverse = (reference: string) =>
+        send('/points/reversals', { transactionId: earned.transactionId, reference })
+      return { reverse, balance }
+    }
+
+    // The same request twice: a repeat, so the original answer.
+    const same = await earnAndSpend()
+    const reference = ref()
+    const repeats = await Promise.all([same.reverse(reference), same.reverse(reference)])
+    expect(repeats.map((r) => r.status)).toEqual([200, 200])
+    expect(await same.balance()).toBe(0)
+
+    // Two different requests: the second finds the transaction already reversed.
+    const two = await earnAndSpend()
+    const raced = await Promise.all([two.reverse(ref()), two.reverse(ref())])
+    expect(raced.map((r) => r.status).sort()).toEqual([200, 409])
+    expect(await problemType(raced.find((r) => r.status === 409)!)).toBe('already-reversed')
+    expect(await two.balance()).toBe(0)
   })
 
   it('refuses to reverse an earn whose points have been spent', async () => {

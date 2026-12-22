@@ -25,7 +25,10 @@ import type { Env } from './types'
 export const RUNS_ALLOWED = 20
 export const RUN_WINDOW_SECONDS = 60 * 60
 
-/** How long one `next` may hold its lane. A case is at most five requests of ten seconds. */
+/**
+ * How long one `next` may hold its lane. It makes at most six requests of ten
+ * seconds: the balance owed back, and a case's five.
+ */
 export const LANE_LEASE_SECONDS = 2 * 60
 
 const LANES = ['read', 'A', 'B'] as const
@@ -247,6 +250,19 @@ export async function listRuns(c: Context<Env>): Promise<Response> {
 }
 
 /**
+ * A transport that lets reads through and refuses to send anything else, for a
+ * lane whose member's balance could not be written down. The case still runs
+ * and its own reads are recorded; the first write ends it as an error that
+ * says why. The next case tries to write the balance down again.
+ */
+const readsOnly = (transport: (request: Request) => Promise<Response>) => (request: Request) => {
+  if (request.method === 'GET') return transport(request)
+  return Promise.reject(
+    new Error('not sent: the balance to give back afterwards could not be read'),
+  )
+}
+
+/**
  * One step of one lane: the next case, or — once the cases are done — the
  * restore of the lane's member.
  *
@@ -283,6 +299,7 @@ export async function next(c: Context<Env>): Promise<Response> {
       .bind(run.id, lane)
       .run()
 
+  let transport = transportFor(c.env)
   try {
     if (lane !== 'read') {
       const slot = lane as MemberSlot
@@ -293,14 +310,15 @@ export async function next(c: Context<Env>): Promise<Response> {
       }
       // Before anything moves this member's points, the balance owed back is
       // written down — or found already written by a run that did not finish.
-      await ensureBaseline(c.env, session, slot, run.version)
+      const baseline = await ensureBaseline(c.env, session, slot, run.version)
+      if (!baseline) transport = readsOnly(transport)
     }
 
     const caseIds = JSON.parse(row.case_ids) as string[]
     if (row.position < caseIds.length) {
       const definition = BY_ID.get(caseIds[row.position]!)!
       const result = await executeCase(definition, await targetFor(c.env, session, run.version), {
-        transport: transportFor(c.env),
+        transport,
       })
       await c.env.DB.batch([
         c.env.DB.prepare(
