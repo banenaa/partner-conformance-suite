@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { CASES, type RequestSpec } from '../../cases/src'
 import { ForPartners } from '../src/components/ForPartners'
-import { EXAMPLE, OPERATIONS } from '../src/contract'
+import { EXAMPLE, OPERATIONS, PROBLEM_BASE, PROBLEMS } from '../src/contract'
 
 /**
  * The For partners page says what the contract says, and its worked example is
@@ -12,6 +12,13 @@ import { EXAMPLE, OPERATIONS } from '../src/contract'
  */
 const html = renderToStaticMarkup(<ForPartners />)
 const spec = readFileSync(new URL('../../spec/openapi.yaml', import.meta.url), 'utf8')
+
+// Read as text: these belong to the Workers, whose types this package does not have.
+const partnerProblems = readFileSync(
+  new URL('../../partner/src/problems.ts', import.meta.url),
+  'utf8',
+)
+const runner = readFileSync(new URL('../../api/src/runner/execute.ts', import.meta.url), 'utf8')
 
 /** Every operation in the spec, read from its own lines: path, method, summary, statuses. */
 function specOperations() {
@@ -36,6 +43,44 @@ describe('the For partners page', () => {
       expect(html).toContain(`<th scope="row" class="mono">${op.method} ${op.path}</th>`)
       expect(html).toContain(`<td class="mono">${op.statuses.join(' ')}</td>`)
     }
+  })
+
+  it('lists exactly the problems the spec names, each with the status the spec answers it with', () => {
+    const named = [...spec.matchAll(/\n {12}- (https:\S+\/problems\/)(\S+)/g)]
+    expect(named.map(([, base]) => base)).toEqual(PROBLEMS.map(() => PROBLEM_BASE))
+    expect(named.map(([, , name]) => name)).toEqual(PROBLEMS.map((p) => p.name))
+    expect(PROBLEMS.map((p) => [p.name, p.status])).toEqual(
+      PROBLEMS.map((p) => [
+        p.name,
+        Number(new RegExp(`'${p.name}': \\[(\\d+),`).exec(partnerProblems)?.[1]),
+      ]),
+    )
+    for (const p of PROBLEMS) {
+      expect(html).toContain(`<th scope="row" class="mono">${p.name}</th>`)
+      expect(html).toContain(`<td class="mono">${p.status}</td>`)
+    }
+    expect(html).toContain(`>${PROBLEM_BASE}</p>`)
+  })
+
+  it('says what a partner has to have ready: the decoded key, two members, and an answer in time', () => {
+    expect(html).toContain('<strong>base64-decoded</strong>')
+    const needed = Math.max(
+      ...CASES.filter((c) => c.member === 'B').map((c) => {
+        const ctx = {
+          member: { id: 'm' },
+          ref: () => 'r',
+          start: { value: 0 },
+          steps: {},
+          unknownId: () => 'u',
+        }
+        const body = (c.act.request(ctx as never) as RequestSpec).body as
+          { points?: number } | undefined
+        return body?.points ?? 0
+      }),
+    )
+    expect(html).toContain(`B needs at least ${needed} points`)
+    expect(runner).toContain('DEFAULT_TIMEOUT_MS = 10_000')
+    expect(html).toContain('within ten seconds')
   })
 
   it('says the partner here is simulated, and that in real use it gives its own address', () => {

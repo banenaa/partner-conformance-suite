@@ -57,7 +57,8 @@ The page is also driven in a real browser by `packages/e2e`, in a CI job of its 
 
 Live at https://conformance.testbydesign.dev, with the reference partner at
 https://points-partner.testbydesign.dev. `docs/architecture.md` says what is not built.
-This is how it was put there, in this order:
+This is how it was put there, in this order. The `wrangler` commands run in `packages/api`, as
+`pnpm exec wrangler …`; the `pnpm` ones run at the root.
 
 1. A D1 database for each Worker (`wrangler d1 create conformance-api`, `... points-partner`), their ids in the two
    `wrangler.toml` files, and the migrations applied with `--remote`: `wrangler d1 migrations apply conformance-api --remote`, and the same for
@@ -70,7 +71,8 @@ This is how it was put there, in this order:
    the host in the partner's `routes`. Both hosts are custom domains, which `wrangler deploy` creates in the Cloudflare zone.
 5. The page is built before the API Worker, which serves it: `pnpm build:ui`, then `pnpm --filter @conformance/api run deploy`.
 
-Nothing deploys itself: a merge to `main` changes no Worker until step 5 is run again.
+Nothing deploys itself. After a merge to `main`, a change to the suite or its page needs step 5 again, a change to the
+partner needs step 2, and a new migration is applied before either.
 
 ## Layout
 

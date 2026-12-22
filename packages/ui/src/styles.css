@@ -310,6 +310,8 @@ th[scope='col'] {
   font-size: 12px;
   color: var(--t4);
   font-weight: 600;
+  /* A heading is a word or two: let it set the column's least width, not break inside a word. */
+  overflow-wrap: break-word;
 }
 .num {
   text-align: right;

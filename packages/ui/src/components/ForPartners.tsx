@@ -1,4 +1,4 @@
-import { EXAMPLE, OPERATIONS } from '../contract'
+import { EXAMPLE, OPERATIONS, PROBLEM_BASE, PROBLEMS } from '../contract'
 
 /**
  * What a partner implements to be tested, and what the suite sends it.
@@ -19,6 +19,18 @@ export function ForPartners() {
         gives the suite its own API&rsquo;s address and signing secret, and the same cases are sent
         there.
       </p>
+
+      <section aria-labelledby="before">
+        <h2 id="before">Before a run</h2>
+        <ul className="steps">
+          <li>
+            Two test members, A and B, used by nothing else while a run is on. B needs at least 100
+            points: the cases redeem from it.
+          </li>
+          <li>An answer to every request within ten seconds. A later one counts as no answer.</li>
+          <li>The signing secret on the partner&rsquo;s side, decoded as described below.</li>
+        </ul>
+      </section>
 
       <section aria-labelledby="operations">
         <h2 id="operations">Five operations</h2>
@@ -49,9 +61,42 @@ export function ForPartners() {
         <p className="note">
           Points move only through earn, redeem and reversals, and each carries a{' '}
           <span className="mono">reference</span>: the same reference with the same body returns the
-          first result and moves nothing more; with a different body it is refused with 409. Every
-          error is an RFC 9457 problem document.
+          first result and moves nothing more; with a different body, or on a different operation,
+          it is refused with 409. A refused request does not use its reference up.
         </p>
+      </section>
+
+      <section aria-labelledby="errors">
+        <h2 id="errors">Errors</h2>
+        <p>
+          Every error is an RFC 9457 problem document, served as{' '}
+          <span className="mono">application/problem+json</span>. Its{' '}
+          <span className="mono">type</span> is this text followed by the name, exactly, whatever
+          host the partner is on:
+        </p>
+        <p className="mono block" aria-label="What every problem type starts with">
+          {PROBLEM_BASE}
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">When</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROBLEMS.map((problem) => (
+              <tr key={problem.name}>
+                <th scope="row" className="mono">
+                  {problem.name}
+                </th>
+                <td>{problem.when}</td>
+                <td className="mono">{problem.status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </section>
 
       <section aria-labelledby="signing">
@@ -60,9 +105,13 @@ export function ForPartners() {
           Every request carries three headers, following Standard Webhooks:{' '}
           <span className="mono">webhook-id</span>, <span className="mono">webhook-timestamp</span>{' '}
           (Unix seconds) and <span className="mono">webhook-signature</span>. The signature is
-          HMAC-SHA256 over <span className="mono">id.timestamp.body</span>, under the key that
-          follows <span className="mono">whsec_</span> in the secret, written as{' '}
+          HMAC-SHA256 over <span className="mono">id.timestamp.body</span>, written as{' '}
           <span className="mono">v1,</span> and the base64 result.
+        </p>
+        <p>
+          The key is what follows <span className="mono">whsec_</span> in the secret,{' '}
+          <strong>base64-decoded</strong>. Used as text it gives a different signature, and every
+          request is refused.
         </p>
         <p>A partner refuses, and changes nothing:</p>
         <ul className="steps">
