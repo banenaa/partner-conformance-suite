@@ -48,6 +48,35 @@ export const OPERATIONS: readonly Operation[] = [
   },
 ]
 
+export interface Problem {
+  /** The last part of the problem's `type`. */
+  name: string
+  status: number
+  when: string
+}
+
+/** What every problem `type` starts with, whatever host the partner is on. */
+export const PROBLEM_BASE = 'https://points-partner.example/problems/'
+
+/** The problems the spec names, in its order. A test holds the names to the spec's own list. */
+export const PROBLEMS: readonly Problem[] = [
+  {
+    name: 'invalid-request',
+    status: 400,
+    when: 'The body is not JSON, or does not fit the schema',
+  },
+  { name: 'missing-signature', status: 401, when: 'A signing header is not there' },
+  { name: 'invalid-signature', status: 401, when: 'No signature verifies' },
+  { name: 'stale-timestamp', status: 401, when: 'Signed more than five minutes away' },
+  { name: 'member-not-found', status: 404, when: 'No member with that id' },
+  { name: 'transaction-not-found', status: 404, when: 'No transaction with that id, to reverse' },
+  { name: 'replayed-request', status: 409, when: 'The webhook-id was accepted before' },
+  { name: 'reference-conflict', status: 409, when: 'The reference was used for something else' },
+  { name: 'already-reversed', status: 409, when: 'The transaction was reversed before' },
+  { name: 'insufficient-points', status: 422, when: 'The balance would go below zero' },
+  { name: 'not-reversible', status: 422, when: 'The transaction is itself a reversal' },
+]
+
 /**
  * One signed request, worked through.
  *

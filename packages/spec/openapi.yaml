@@ -13,8 +13,15 @@ info:
     Every request is signed following [Standard Webhooks](https://www.standardwebhooks.com/).
     The signed content is `{webhook-id}.{webhook-timestamp}.{body}`, with the
     body as sent and an empty string for a request without one. The signature
-    is HMAC-SHA256 under the partner's signing secret — a `whsec_` prefix
-    followed by the base64 key — sent as `v1,{base64 signature}`.
+    is HMAC-SHA256 under the partner's signing secret, sent as
+    `v1,{base64 signature}`. The secret is written as a `whsec_` prefix
+    followed by the key in base64; the key is the bytes that decodes to, not
+    the text.
+
+    The signature covers the id, the timestamp and the body, and not the method
+    or the path. A partner must not take a verified signature as proof of which
+    operation was meant: TLS, and refusing a repeated `webhook-id`, are what
+    keep a captured request from being sent to another path.
 
     `webhook-signature` may carry several space-separated signatures. A request
     is authentic when any one of them verifies, which is what lets a secret be
@@ -41,13 +48,24 @@ info:
 
     - The same reference with the same payload returns the original result and
       moves no further points.
-    - The same reference with a different payload is refused with `409`.
+    - The same reference with a different payload, or on a different operation,
+      is refused with `409`. An earn and a redemption can carry the same body,
+      and are still not the same request.
+    - A request that was refused does not use its reference up: sent again, it
+      is judged afresh.
 
     ## Errors
 
     Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem
-    document, served as `application/problem+json`, whose `type` is one of the
-    URIs listed under each response.
+    document, served as `application/problem+json`. Its `type` is exactly
+    `https://points-partner.example/problems/{name}`, whatever host the partner
+    itself is served from: the URI names the problem, and is not an address to
+    be fetched. The names each response may carry are listed under it.
+
+    ## Time
+
+    The provider waits ten seconds for each answer, and counts a request with
+    no answer by then as failed.
   license:
     name: MIT
     identifier: MIT
@@ -350,6 +368,18 @@ components:
         type:
           type: string
           format: uri
+          enum:
+            - https://points-partner.example/problems/invalid-request
+            - https://points-partner.example/problems/missing-signature
+            - https://points-partner.example/problems/invalid-signature
+            - https://points-partner.example/problems/stale-timestamp
+            - https://points-partner.example/problems/member-not-found
+            - https://points-partner.example/problems/transaction-not-found
+            - https://points-partner.example/problems/replayed-request
+            - https://points-partner.example/problems/reference-conflict
+            - https://points-partner.example/problems/already-reversed
+            - https://points-partner.example/problems/insufficient-points
+            - https://points-partner.example/problems/not-reversible
         title:
           type: string
         status:

@@ -7,7 +7,7 @@ went red, and the message it gave. Every break was reverted after its run.
 When this was last counted, on 8 October 2026, every test in the repository but one had been made to fail by at
 least one row below (the exception is named under "The page"): the 106 in `packages/partner`, the 19 in
 `packages/cases`, the 127 in `packages/api` and the 262 in `packages/ui`. That count has not been redone since,
-and there are now 108 in `packages/partner`, 139 in `packages/api` and 366 in `packages/ui`. The seven tests of `App.tsx` written later
+and there are now 108 in `packages/partner`, 139 in `packages/api` and 368 in `packages/ui`. The seven tests of `App.tsx` written later
 that day had no row until "The page as a whole". A new test is not done until it has a row too.
 
 ## Reference partner
@@ -1116,3 +1116,14 @@ ignores-signature to fail it`.
 
 - **No test.** That the balance owed back is read with a case's own time limit, ten
   seconds and not five, is not shown by a test: it would have to wait that long.
+
+## What a partner has to know to pass
+
+| #   | Mutation                               | Caught by                                                                                                         | Failure                                                                                                |
+| --- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 752 | A problem left out of the page         | for-partners.test.tsx: lists exactly the problems the spec names, each with the status the spec answers it with   | `expected [ …(11) ] to deeply equal [ …(10) ]`                                                         |
+| 753 | `reference-conflict` given as 422      | for-partners.test.tsx: lists exactly the problems the spec names, each with the status the spec answers it with   | `expected [ [ 'invalid-request', 400 ], …(10) ] to deeply equal [ [ 'invalid-request', 400 ], …(10) ]` |
+| 754 | The spec loses `not-reversible`        | for-partners.test.tsx: lists exactly the problems the spec names, each with the status the spec answers it with   | `expected [ …(10) ] to deeply equal [ …(11) ]`                                                         |
+| 755 | The page not saying the key is decoded | for-partners.test.tsx: says what a partner has to have ready: the decoded key, two members, and an answer in time | `expected '<h1>For partners</h1>…' to contain '<strong>base64-decoded</strong>'`                       |
+| 756 | Member B said to need 50 points        | for-partners.test.tsx: says what a partner has to have ready: the decoded key, two members, and an answer in time | `expected '<h1>For partners</h1>…' to contain 'B needs at least 100 points'`                           |
+| 757 | The time limit made eight seconds      | for-partners.test.tsx: says what a partner has to have ready: the decoded key, two members, and an answer in time | `expected '…' to contain 'DEFAULT_TIMEOUT_MS = 10_000'`                                                |
