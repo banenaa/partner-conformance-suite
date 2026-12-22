@@ -23,10 +23,13 @@ did not need inventing are taken from public standards:
 There is no product name. An invented brand can collide with a real trademark
 nobody thought to search for; "Points Partner API" cannot.
 
-**Cost.** The standard's choices come with it. Standard Webhooks is symmetric
-— the provider and the partner hold the same secret — so a partner that wants
-to verify with a public key is out of scope, and so is any partner whose
-existing integration signs some other way.
+**Cost.** The standard offers two schemes, a symmetric one (`v1`, HMAC-SHA256)
+and an asymmetric one (`v2a`, ed25519), and recommends the second when the two
+sides are run by different people. This API takes only the first, because it is
+simpler to implement and to test. So the provider and the partner hold the same
+secret, either could have signed a given request, and a partner that wants to
+verify with a public key is out of scope. So is any partner whose existing
+integration signs some other way.
 
 ## 2. A replayed `webhook-id` is refused, not answered again
 

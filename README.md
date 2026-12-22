@@ -36,9 +36,10 @@ Built in stages. Done so far:
   keeps the session's signing secret encrypted.
 
 - **Runs** — a run is three lanes the browser drives one case at a time, with
-  each member held by one run at a time and every point a run moves written
-  down before it moves, so it is always given back: by the run, by a later run,
-  or by a sweep every ten minutes.
+  each member held by one run at a time and the balance written down before any
+  point moves, so it can be given back even if the run dies: by the run, by a
+  later run, or by a sweep every ten minutes. A version whose own arithmetic is
+  wrong can stay owing until a correct one is run (decision 24).
 
 - **The page** — [`packages/ui`](packages/ui), served by the same Worker as
   the API: a home page that is one card and one button (no sign-in) and starts a session, a Connection page with the
