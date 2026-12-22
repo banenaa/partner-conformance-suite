@@ -18,6 +18,7 @@ const partnerProblems = readFileSync(
   new URL('../../partner/src/problems.ts', import.meta.url),
   'utf8',
 )
+const variants = readFileSync(new URL('../../../docs/variants.md', import.meta.url), 'utf8')
 const runner = readFileSync(new URL('../../api/src/runner/execute.ts', import.meta.url), 'utf8')
 
 /** Every operation in the spec, read from its own lines: path, method, summary, statuses. */
@@ -81,6 +82,12 @@ describe('the For partners page', () => {
     expect(html).toContain(`B needs at least ${needed} points`)
     expect(runner).toContain('DEFAULT_TIMEOUT_MS = 10_000')
     expect(html).toContain('within ten seconds')
+  })
+
+  it('says as many rules go unchecked as docs/variants.md lists', () => {
+    const listed = variants.split('## Spec rules no case checks')[1]!.match(/^- \*\*/gm)!
+    const section = html.split('id="unchecked"')[1]!.split('</section>')[0]!
+    expect(section.match(/<li>/g)).toHaveLength(listed.length)
   })
 
   it('says the partner here is simulated, and that in real use it gives its own address', () => {

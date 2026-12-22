@@ -31,7 +31,7 @@ export const VERSIONS: VersionInfo[] = [
     name: 'accepts-stale',
     bug: 'checks the signature but not the timestamp',
     status: 'failed',
-    catches: ['security/stale-timestamp'],
+    catches: ['security/stale-timestamp', 'security/future-timestamp'],
   },
   {
     name: 'no-replay-guard',
@@ -43,7 +43,7 @@ export const VERSIONS: VersionInfo[] = [
     name: 'double-earn',
     bug: 'ignores reference on an earn, so a repeated earn adds the points again',
     status: 'failed',
-    catches: ['earn/duplicate-reference'],
+    catches: ['earn/duplicate-reference', 'earn/reference-conflict'],
   },
   {
     name: 'double-redeem',
@@ -58,10 +58,12 @@ export const VERSIONS: VersionInfo[] = [
     catches: [
       'earn/adds-points',
       'earn/duplicate-reference',
+      'earn/reference-conflict',
       'redeem/takes-points',
       'redeem/duplicate-reference',
       'reversal/undoes-earn',
       'reversal/twice',
+      'reversal/of-a-reversal',
     ],
   },
   {
@@ -78,15 +80,21 @@ export const VERSIONS: VersionInfo[] = [
   },
   {
     name: 'overdraws',
-    bug: 'lets a redemption take the balance below zero',
+    bug: 'lets the balance go below zero, by a redemption or by undoing an earn that was spent',
     status: 'failed',
-    catches: ['redeem/over-balance'],
+    catches: ['redeem/over-balance', 'reversal/points-spent'],
   },
   {
     name: 'double-reversal',
     bug: 'lets one transaction be reversed more than once',
     status: 'failed',
     catches: ['reversal/twice'],
+  },
+  {
+    name: 'reverses-reversals',
+    bug: 'reverses a reversal, putting back the points the first one took',
+    status: 'failed',
+    catches: ['reversal/of-a-reversal'],
   },
   {
     name: 'plain-errors',
@@ -103,6 +111,7 @@ export const VERSIONS: VersionInfo[] = [
       'security/tampered-body',
       'earn/adds-points',
       'earn/duplicate-reference',
+      'earn/reference-conflict',
       'earn/invalid-points',
       'redeem/takes-points',
       'redeem/over-balance',
@@ -110,6 +119,8 @@ export const VERSIONS: VersionInfo[] = [
       'redeem/negative-points',
       'reversal/undoes-earn',
       'reversal/twice',
+      'reversal/of-a-reversal',
+      'reversal/points-spent',
     ],
   },
 ]

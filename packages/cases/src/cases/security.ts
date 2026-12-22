@@ -59,6 +59,17 @@ export const security = [
   }),
 
   defineCase({
+    id: 'security/future-timestamp',
+    service: 'security',
+    name: 'A request signed six minutes ahead is refused',
+    description:
+      'The tolerance runs both ways. A partner that only checks for old timestamps accepts one from the future, and goes on accepting it until long after. Must be a 401.',
+    member: 'A',
+    writes: false,
+    act: refused({ timestampOffset: TOLERANCE_SECONDS + 60 }),
+  }),
+
+  defineCase({
     id: 'security/tampered-body',
     service: 'security',
     name: 'A body changed after signing is refused, and moves nothing',

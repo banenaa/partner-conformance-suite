@@ -20,13 +20,13 @@ Built in stages. Done so far:
   implementation of that contract on Cloudflare Workers and D1, for the suite
   to run against.
 
-- **The cases and their runner** — [`packages/cases`](packages/cases): twenty
+- **The cases and their runner** — [`packages/cases`](packages/cases): twenty-four
   cases across five services, each saying what it expects as a value the
   result page can show. [`packages/api`](packages/api) signs each case's
   requests, sends them, and judges the answers. Every case passes against the
   reference partner.
 
-- **Thirteen versions of the reference partner** — `correct` and twelve, each
+- **Fourteen versions of the reference partner** — `correct` and thirteen, each
   wrong in one way, with [`docs/variants.md`](docs/variants.md) saying exactly which
   cases each must make fail. The test that runs every case against every
   version reads that file, so it cannot drift from the code.

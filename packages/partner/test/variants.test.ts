@@ -62,7 +62,7 @@ describe('the variant list', () => {
     }
   })
 
-  it('lists the thirteen versions the suite is documented against', () => {
+  it('lists the fourteen versions the suite is documented against', () => {
     expect([...VARIANT_NAMES].sort()).toEqual(
       [
         'accepts-stale',
@@ -76,6 +76,7 @@ describe('the variant list', () => {
         'off-by-one',
         'overdraws',
         'plain-errors',
+        'reverses-reversals',
         'slow-balance',
         'unvalidated-points',
       ].sort(),
@@ -212,8 +213,8 @@ describe('overdraws', () => {
     expect(await balance()).toBe(-1)
   })
 
-  it('still refuses to reverse an earn whose points were spent, and dedupes a repeat', async () => {
-    const { member, send } = await setup('overdraws')
+  it('lets undoing a spent earn take the balance below zero, and still dedupes a repeat', async () => {
+    const { member, send, balance } = await setup('overdraws')
     const earned = await (
       await send('/points/earn', { memberId: member.id, points: 200, reference: ref() })
     ).json<Tx>()
@@ -222,7 +223,8 @@ describe('overdraws', () => {
       transactionId: earned.transactionId,
       reference: ref(),
     })
-    expect(reversal.status).toBe(422)
+    expect(reversal.status).toBe(200)
+    expect(await balance()).toBe(-200)
 
     const body = { memberId: member.id, points: 5, reference: ref() }
     const first = await (await send('/points/redeem', body)).json<Tx>()
@@ -269,6 +271,24 @@ describe('double-reversal', () => {
       reference: ref(),
     })
     expect(onReversal.status).toBe(422)
+  })
+})
+
+describe('reverses-reversals', () => {
+  it('reverses a reversal, and still reverses each transaction once', async () => {
+    const { member, send, balance } = await setup('reverses-reversals')
+    const earned = await (
+      await send('/points/earn', { memberId: member.id, points: 100, reference: ref() })
+    ).json<Tx>()
+    const reverse = (transactionId: string) =>
+      send('/points/reversals', { transactionId, reference: ref() })
+
+    const first = await (await reverse(earned.transactionId)).json<Tx>()
+    expect(await balance()).toBe(1000)
+    expect((await reverse(first.transactionId)).status).toBe(200)
+    expect(await balance()).toBe(1100)
+    expect((await reverse(first.transactionId)).status).toBe(409)
+    expect((await reverse(earned.transactionId)).status).toBe(409)
   })
 })
 

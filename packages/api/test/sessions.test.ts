@@ -89,10 +89,13 @@ describe('POST /api/sessions', () => {
   it('sets a session cookie that scripts cannot read and other sites do not send', async () => {
     const response = await start(client())
     const cookie = response.headers.get('set-cookie')!
-    expect(cookie).toMatch(/^session=[A-Za-z0-9_-]{40,};/)
+    expect(cookie).toMatch(/^__Host-session=[A-Za-z0-9_-]{40,};/)
     expect(cookie).toMatch(/HttpOnly/)
     expect(cookie).toMatch(/Secure/)
     expect(cookie).toMatch(/SameSite=Lax/)
+    // What the `__Host-` name requires. A browser drops the cookie without them.
+    expect(cookie).toMatch(/Path=\/(;|$)/)
+    expect(cookie).not.toMatch(/Domain/i)
   })
 
   it('stores neither the cookie token nor the signing secret as they are', async () => {
@@ -242,7 +245,9 @@ describe('GET /api/session', () => {
 
   it('answers 401 without a cookie, with a made-up one, and with an expired one', async () => {
     expect((await callApi('/session')).status).toBe(401)
-    expect((await callApi('/session', { headers: { cookie: 'session=made-up' } })).status).toBe(401)
+    expect(
+      (await callApi('/session', { headers: { cookie: '__Host-session=made-up' } })).status,
+    ).toBe(401)
 
     const { cookie } = await startSession()
     const token = cookie.split('=')[1]!

@@ -373,13 +373,13 @@ describe('GET /api/runs', () => {
     expect(listed[0]).toMatchObject({
       version: 'double-earn',
       services: ['earn'],
-      total: 4,
-      counts: { passed: 3, failed: 1, timedOut: 0, error: 0 },
+      total: 5,
+      counts: { passed: 3, failed: 2, timedOut: 0, error: 0 },
     })
     expect(listed[1]).toMatchObject({
       version: 'correct',
-      total: 4,
-      counts: { passed: 4, failed: 0, timedOut: 0, error: 0 },
+      total: 5,
+      counts: { passed: 5, failed: 0, timedOut: 0, error: 0 },
     })
     for (const run of listed) {
       expect(Date.parse(run.createdAt)).not.toBeNaN()
@@ -395,7 +395,7 @@ describe('GET /api/runs', () => {
     await driveLane(cookie, run.id, 'read') // the other lane is left alone
     const [listed] = await listRuns(cookie)
     expect(listed!.finishedAt).toBeNull()
-    expect(listed!.total).toBe(4)
+    expect(listed!.total).toBe(5)
     expect(listed!.counts.passed).toBe(1)
   })
 
@@ -404,7 +404,7 @@ describe('GET /api/runs', () => {
     await createRun(cookie, { version: 'correct', services: ['earn'] })
     const [listed] = await listRuns(cookie)
     expect(listed).toMatchObject({
-      total: 4,
+      total: 5,
       counts: { passed: 0, failed: 0, timedOut: 0, error: 0 },
       finishedAt: null,
     })
@@ -442,7 +442,7 @@ describe('GET /api/runs', () => {
     const b = await startSession()
     await runToTheEnd(a.cookie, 'double-earn', ['earn'])
     await runToTheEnd(b.cookie, 'correct', ['earn'])
-    expect((await listRuns(a.cookie))[0]!.counts.failed).toBe(1)
+    expect((await listRuns(a.cookie))[0]!.counts.failed).toBe(2)
     expect((await listRuns(b.cookie))[0]!.counts.failed).toBe(0)
   })
 

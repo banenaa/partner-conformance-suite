@@ -65,6 +65,36 @@ export const earn = [
   }),
 
   defineCase({
+    id: 'earn/reference-conflict',
+    service: 'earn',
+    name: 'One reference cannot carry two different earns',
+    description:
+      'An earn of 100, then 50 under the same reference, is a 409 reference-conflict — not the first result again, which would tell the provider the 50 went through.',
+    member: 'A',
+    writes: true,
+    arrange: [
+      {
+        name: 'first',
+        request: (ctx) => ({
+          method: 'POST',
+          path: '/points/earn',
+          body: { memberId: ctx.member.id, points: 100, reference: ctx.ref('earn') },
+        }),
+      },
+    ],
+    act: {
+      name: 'different',
+      request: (ctx) => ({
+        method: 'POST',
+        path: '/points/earn',
+        body: { memberId: ctx.member.id, points: 50, reference: ctx.ref('earn') },
+      }),
+      expect: () => problem(409, 'reference-conflict'),
+    },
+    verify: [balanceIs((ctx) => ctx.start.plus(100))],
+  }),
+
+  defineCase({
     id: 'earn/invalid-points',
     service: 'earn',
     name: 'Earning zero points is refused',

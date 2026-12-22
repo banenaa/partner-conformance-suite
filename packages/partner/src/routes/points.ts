@@ -208,7 +208,7 @@ async function move(c: Context<Env>, type: 'earn' | 'redeem'): Promise<Response>
       { type, memberId, points, reference },
       type === 'earn' ? moved : -moved,
       null,
-      type === 'redeem' && b.guardsRedeem ? { sql: 'balance >= ?', value: points } : null,
+      type === 'redeem' && b.guardsBalance ? { sql: 'balance >= ?', value: points } : null,
       { reference: dedupes, reverses: true },
     )
   } catch (error) {
@@ -255,9 +255,9 @@ export async function reverse(c: Context<Env>): Promise<Response> {
 
   const original = await findById(c, transactionId)
   if (!original) return problem(c, 'transaction-not-found')
-  if (original.type === 'reversal') return problem(c, 'not-reversible')
+  const { reversesOnce: once, refusesReversals, guardsBalance } = c.var.behaviour
+  if (original.type === 'reversal' && refusesReversals) return problem(c, 'not-reversible')
 
-  const once = c.var.behaviour.reversesOnce
   const alreadyReversed = async () =>
     once &&
     (await c.env.DB.prepare('SELECT 1 FROM transactions WHERE tenant = ? AND reverses = ?')
@@ -274,7 +274,7 @@ export async function reverse(c: Context<Env>): Promise<Response> {
       { type: 'reversal', memberId: original.member_id, points: original.points, reference },
       undoingEarn ? -original.points : original.points,
       transactionId,
-      undoingEarn ? { sql: 'balance >= ?', value: original.points } : null,
+      undoingEarn && guardsBalance ? { sql: 'balance >= ?', value: original.points } : null,
       { reference: true, reverses: once },
     )
   } catch (error) {
