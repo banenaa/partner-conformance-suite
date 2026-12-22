@@ -181,6 +181,18 @@ describe('POST /api/sessions', () => {
     }
   })
 
+  it('refuses every other write from a sibling’s page, though its cookie came along', async () => {
+    // A page on another testbydesign.dev host is the same site, so SameSite=Lax sends the cookie.
+    const { cookie } = await startSession()
+    const from = (site: string, path: string) =>
+      callApi(path, { method: 'POST', headers: { cookie, 'sec-fetch-site': site } })
+    for (const path of ['/session/secret', '/runs', '/runs/r/lanes/l/next']) {
+      expect((await from('same-site', path)).status, path).toBe(403)
+    }
+    // Refused before it did anything: the one showing of the secret is still there.
+    expect((await from('same-origin', '/session/secret')).status).toBe(200)
+  })
+
   it('takes a start from this site’s own page', async () => {
     expect((await start(client(), { headers: { 'sec-fetch-site': 'same-origin' } })).status).toBe(
       201,

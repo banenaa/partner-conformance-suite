@@ -54,8 +54,8 @@ The page is also driven in a real browser by `packages/e2e`, in a CI job of its 
 
 ## Deployed
 
-Live at https://conformance-api.surakiart-ysk.workers.dev, with the reference partner at
-https://points-partner.surakiart-ysk.workers.dev. `docs/architecture.md` says what is not built.
+Live at https://conformance.testbydesign.dev, with the reference partner at
+https://points-partner.testbydesign.dev. `docs/architecture.md` says what is not built.
 This is how it was put there, in this order:
 
 1. A D1 database for each Worker (`wrangler d1 create conformance-api`, `... points-partner`), their ids in the two
@@ -65,7 +65,8 @@ This is how it was put there, in this order:
    `deploy` command of its own, and without `run` it fails asking for a directory instead of running the script.
 3. The secrets, never written down here: `PROVISION_TOKEN` (the same value on both Workers) and `SECRET_KEY` (the API only; 32 random
    bytes, base64). Keep `SECRET_KEY`: if it is lost, the signing secrets it encrypted cannot be read.
-4. `PARTNER_ORIGIN` in `packages/api/wrangler.toml` is the partner's public address, which the Connection page shows.
+4. `PARTNER_ORIGIN` in `packages/api/wrangler.toml` is the partner's public address, which the Connection page shows. It must name
+   the host in the partner's `routes`. Both hosts are custom domains, which `wrangler deploy` creates in the Cloudflare zone.
 5. The page is built before the API Worker, which serves it: `pnpm build:ui`, then `pnpm --filter @conformance/api run deploy`.
 
 Nothing deploys itself: a merge to `main` changes no Worker until step 5 is run again.
