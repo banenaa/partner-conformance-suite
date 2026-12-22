@@ -13,7 +13,13 @@ import type { Bindings, Env, Session } from './types'
  * it was provisioned, so a visitor has no way to point the suite elsewhere.
  */
 
-export const COOKIE = 'session'
+/**
+ * `__Host-` is a promise the browser enforces: it takes a cookie of this name
+ * only when it is `Secure`, for `/`, and names no `Domain`. So a sibling under
+ * `testbydesign.dev`, which could set a plain `session` for the whole domain,
+ * cannot put a visitor into a session that is not theirs (decision 45).
+ */
+export const COOKIE = '__Host-session'
 
 /** Sessions one client address may start per window. */
 export const SESSION_STARTS_ALLOWED = 5

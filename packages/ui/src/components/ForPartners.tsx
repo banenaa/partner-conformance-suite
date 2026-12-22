@@ -25,7 +25,8 @@ export function ForPartners() {
         <ul className="steps">
           <li>
             Two test members, A and B, used by nothing else while a run is on. B needs at least 100
-            points: the cases redeem from it.
+            points, and fewer than a million: the cases redeem from it, one of them for its whole
+            balance and a point more. The suite gives back what it moves.
           </li>
           <li>An answer to every request within ten seconds. A later one counts as no answer.</li>
           <li>The signing secret on the partner&rsquo;s side, decoded as described below.</li>
@@ -180,6 +181,29 @@ export function ForPartners() {
           After a run, each case&rsquo;s result shows every request it sent, the answer, and what
           was expected.
         </p>
+      </section>
+
+      <section aria-labelledby="unchecked">
+        <h2 id="unchecked">What the cases do not check</h2>
+        <p>
+          Passing every case is not the whole contract. A partner can break these and still pass:
+        </p>
+        <ul className="steps">
+          <li>
+            remembering a <span className="mono">webhook-id</span> for ten minutes: the replay is
+            sent at once
+          </li>
+          <li>accepting a request that carries several signatures, while a secret is rotated</li>
+          <li>
+            the largest <span className="mono">points</span> and the longest{' '}
+            <span className="mono">reference</span>
+          </li>
+          <li>
+            refusing a <span className="mono">reference</span> used by another operation, and taking
+            one again after a refusal
+          </li>
+          <li>moving points once when two copies of a request arrive together</li>
+        </ul>
       </section>
     </>
   )

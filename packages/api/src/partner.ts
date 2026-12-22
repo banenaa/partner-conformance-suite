@@ -20,6 +20,7 @@ export const PARTNER_VERSIONS = [
   'missing-tier',
   'overdraws',
   'double-reversal',
+  'reverses-reversals',
   'plain-errors',
   'slow-balance',
 ] as const

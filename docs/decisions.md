@@ -31,6 +31,14 @@ secret, either could have signed a given request, and a partner that wants to
 verify with a public key is out of scope. So is any partner whose existing
 integration signs some other way.
 
+The standard was also written for one address per receiver, with the kind of event
+inside the signed body. This API has five paths and signs only the id, the timestamp
+and the body, so a signature does not say which operation it was made for: a signed
+earn, sent on to `/points/redeem` before the original arrives, verifies there. TLS
+and the refusal of a repeated id are what stand in the way, and a design that could
+not count on them would put the method and the path in what is signed. The spec says
+so in its section on signing.
+
 ## 2. A replayed `webhook-id` is refused, not answered again
 
 Standard Webhooks resends a failed message under the **same** `webhook-id`, so
@@ -60,8 +68,11 @@ on the partner, and pinned by a test that moves the clock seven minutes on and
 replays a future-dated request.
 
 **Cost.** Twice the stored ids, and a requirement on partners that is easy to
-read past. A partner that gets it wrong passes every case except the one that
-tests it, which is the point of having that case.
+read past. The reference partner's own test pins it, but no case does: a partner
+that forgets ids after five minutes passes them all, because finding out would hold
+a run open for ten. It is on the list of spec rules no case checks, in
+[`variants.md`](variants.md). _Corrected, 22 December 2026:_ this entry used to
+say one case tested it. There has never been one.
 
 ## 4. A reference is unique per partner, across every operation
 
@@ -306,6 +317,8 @@ be a change to the spec first, and to the cases after.
 
 ## 16. Every wrong version is `correct` with one behaviour off
 
+_Later:_ fourteen versions since [decision 46](#46-four-rules-of-the-spec-had-no-case-and-the-rest-are-written-down).
+
 The reference partner is served as thirteen versions, and twelve of them are
 wrong. They are not twelve copies with different bugs patched in: each is the correct
 partner with exactly one flag in a `Behaviour` record switched off, and the
@@ -393,11 +406,14 @@ directions: a case on it that a version now makes fail is an error, and so is
 a new case that is neither covered nor listed.
 
 The four were chosen to cover the cases that checked arithmetic and shape,
-which were the bulk of what was missing. Two of the seventeen are covered only
+which were the bulk of what was missing. Two of the seventeen were said to be covered only
 by consequence: under `off-by-one` an earn credits one point fewer than a
 reversal takes back, so `reversal/undoes-earn` and `reversal/twice` go red
 because earn and reversal no longer cancel. That is a real property of the
 partner and not a bug in reversing, and no version isolates one.
+_Corrected, 22 December 2026:_ that is true of `reversal/undoes-earn` alone.
+`double-reversal` makes `reversal/twice` fail and nothing else, and did when this
+was written.
 
 **Cost.** Three cases are still assertions nobody has seen fail: the shape of a
 balance read, the 404 for a transaction that does not exist, and the control
@@ -1058,6 +1074,30 @@ The suite's old `workers.dev` address still answers, so links made before the mo
 nothing linked to it, and the suite reaches the partner through a service binding.
 
 **Cost.** Two addresses serve the suite until the old one is switched off, and a session started at one is not
-known at the other, because the cookie belongs to a host. A sibling host can still set a cookie for the whole of
-`testbydesign.dev`, so whoever controls one could put a visitor into a session that is not theirs; what they could
-do there is press Run on a demo.
+known at the other, because the cookie belongs to a host.
+
+_Later, 22 December 2026:_ this entry also accepted that a sibling host could set a `session` cookie for the whole of
+`testbydesign.dev` and so put a visitor into a session that is not theirs. The cookie is `__Host-session` now, a
+name a browser accepts only without a `Domain`, so that cost is gone. Changing the name ended every open session
+once.
+
+## 46. Four rules of the spec had no case, and the rest are written down
+
+A review gave the `correct` partner six violations of the spec at once, and it passed all twenty cases. Nothing said
+so: `variants.md` listed the cases no version makes fail, and not the rules no case checks, so "every case passed"
+read as "conforms".
+
+**Decision.** Four of the six are cheap to check, and are cases now: a timestamp from the future
+(`security/future-timestamp`), one reference carrying two different earns (`earn/reference-conflict`), a reversal of
+a reversal (`reversal/of-a-reversal`), and undoing an earn that was spent (`reversal/points-spent`). The rules still
+unchecked are listed in `variants.md` under "Spec rules no case checks", each with the reason or the gap, and the For
+partners page says the same in short.
+
+Each new case had to be seen failing. Three do so against versions that existed: `accepts-stale` never looked at the
+timestamp in either direction, `double-earn` never looks a reference up, and `overdraws` now lets any balance go below zero, not
+only by a redemption. The fourth needed a version of its own, `reverses-reversals`, which makes fourteen.
+
+**Cost.** Twenty-four cases, thirteen of them moving points one after another per member, so a full run is a little longer and the
+form lists more. Member B's whole balance leaves its account for a moment in `reversal/points-spent`, which a partner
+sharing test members with anyone would notice. And a list of what is not checked is kept by hand: nothing fails when
+the spec gains a rule and neither a case nor the list does.

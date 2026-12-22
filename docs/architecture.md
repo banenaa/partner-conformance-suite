@@ -34,7 +34,7 @@ says so.
 │   results          │   │ /{version}/{tenant}/points/…    ← the spec   │
 │ member locks       │   │ /_provision                     ← not        │
 │ member baselines   │   │                                              │
-│ (secrets sealed)   │   │ its own verifier; thirteen versions          │
+│ (secrets sealed)   │   │ its own verifier; fourteen versions          │
 └────────────────────┘   └───────────────────────┬──────────────────────┘
                                                  ▼
                                ┌──────────────────────────────────────┐
@@ -44,14 +44,14 @@ says so.
                                └──────────────────────────────────────┘
 ```
 
-| Package            | What it is                                                                                                      |
-| ------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `packages/spec`    | The Points Partner API in OpenAPI 3.1 — the contract a partner implements.                                      |
-| `packages/cases`   | The twenty cases, their matchers, and how they are split into lanes. Pure TypeScript; no I/O.                   |
-| `packages/api`     | The provider's Worker: sessions, runs, lanes, locks, restores, the sweep, and the runner and signer.            |
-| `packages/partner` | A partner, to run against: the spec implemented correctly, plus twelve versions that are each wrong in one way. |
-| `packages/ui`      | The page: React and Vite, served by the API Worker as static files.                                             |
-| `packages/e2e`     | The page driven in a real browser against both Workers, in a CI job of its own.                                 |
+| Package            | What it is                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `packages/spec`    | The Points Partner API in OpenAPI 3.1 — the contract a partner implements.                                        |
+| `packages/cases`   | The twenty-four cases, their matchers, and how they are split into lanes. Pure TypeScript; no I/O.                |
+| `packages/api`     | The provider's Worker: sessions, runs, lanes, locks, restores, the sweep, and the runner and signer.              |
+| `packages/partner` | A partner, to run against: the spec implemented correctly, plus thirteen versions that are each wrong in one way. |
+| `packages/ui`      | The page: React and Vite, served by the API Worker as static files.                                               |
+| `packages/e2e`     | The page driven in a real browser against both Workers, in a CI job of its own.                                   |
 
 The two Workers share no code and no database. The suite's signer and the
 partner's verifier are separate implementations, each held to the test vector

@@ -7,7 +7,7 @@ went red, and the message it gave. Every break was reverted after its run.
 When this was last counted, on 8 October 2026, every test in the repository but one had been made to fail by at
 least one row below (the exception is named under "The page"): the 106 in `packages/partner`, the 19 in
 `packages/cases`, the 127 in `packages/api` and the 262 in `packages/ui`. That count has not been redone since,
-and there are now 108 in `packages/partner`, 139 in `packages/api` and 368 in `packages/ui`. The seven tests of `App.tsx` written later
+and there are now 109 in `packages/partner`, 144 in `packages/api` and 369 in `packages/ui`. The seven tests of `App.tsx` written later
 that day had no row until "The page as a whole". A new test is not done until it has a row too.
 
 ## Reference partner
@@ -1127,3 +1127,17 @@ ignores-signature to fail it`.
 | 755 | The page not saying the key is decoded | for-partners.test.tsx: says what a partner has to have ready: the decoded key, two members, and an answer in time | `expected '<h1>For partners</h1>…' to contain '<strong>base64-decoded</strong>'`                       |
 | 756 | Member B said to need 50 points        | for-partners.test.tsx: says what a partner has to have ready: the decoded key, two members, and an answer in time | `expected '<h1>For partners</h1>…' to contain 'B needs at least 100 points'`                           |
 | 757 | The time limit made eight seconds      | for-partners.test.tsx: says what a partner has to have ready: the decoded key, two members, and an answer in time | `expected '…' to contain 'DEFAULT_TIMEOUT_MS = 10_000'`                                                |
+
+## The rules that had no case
+
+| #   | Mutation                                                                 | Caught by                                                                                                         | Failure                                                                                  |
+| --- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 758 | The partner checks only for old timestamps                               | variants.test.ts: correct, and every version that checks the timestamp                                            | `security/future-timestamp was failed, and the table does not expect correct to fail it` |
+| 759 | A repeated reference answered with the first result whatever the payload | variants.test.ts: correct, and every version that looks a reference up                                            | `earn/reference-conflict was failed, and the table does not expect correct to fail it`   |
+| 760 | A reversal of a reversal applied                                         | variants.test.ts: correct, and ten more                                                                           | `reversal/of-a-reversal was failed, and the table does not expect correct to fail it`    |
+| 761 | Undoing a spent earn applied                                             | variants.test.ts: correct, and eleven more                                                                        | `reversal/points-spent was failed, and the table does not expect correct to fail it`     |
+| 762 | `reverses-reversals` given the bug of `double-reversal`                  | variants.test.ts: reverses-reversals; the partner's: turns each behaviour off in exactly one version              | `reversal/of-a-reversal passed, and the table expects reverses-reversals to fail it`     |
+| 763 | `overdraws` still guards a reversal                                      | the partner's variants.test.ts: lets undoing a spent earn take the balance below zero, and still dedupes a repeat | `expected 422 to be 200`                                                                 |
+| 764 | The cookie named `session` again                                         | sessions.test.ts: sets a session cookie that scripts cannot read and other sites do not send                      | `expected 'session=…' to match /^__Host-session=…/`                                      |
+| 765 | The cookie set for `/api` only                                           | sessions.test.ts: every test that starts a session — 20 in all                                                    | `__Host- Cookie must have Path attributes with "/"`                                      |
+| 766 | A rule left out of the page's list                                       | for-partners.test.tsx: says as many rules go unchecked as docs/variants.md lists                                  | `to have a length of 5 but got 4`                                                        |

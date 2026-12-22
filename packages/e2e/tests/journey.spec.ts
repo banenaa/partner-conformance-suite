@@ -63,12 +63,12 @@ test('the connection shows the partner and both members at 1,000, and the secret
 test('a version that is wrong in one way is found, and the run ends', async () => {
   await page.getByRole('link', { name: 'Run', exact: true }).click()
   await expect(page.getByRole('radio', { name: /double-earn/ })).toBeChecked()
-  await page.getByRole('button', { name: 'Run 20 cases' }).click()
+  await page.getByRole('button', { name: 'Run 24 cases' }).click()
   await expect(page.getByRole('button', { name: 'Open the result' })).toBeVisible({
     timeout: 60_000,
   })
-  await expect(page.getByRole('heading', { name: '1 of 20 cases did not pass' })).toBeVisible()
-  await expect(page.getByText('✓ 19 passed')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '2 of 24 cases did not pass' })).toBeVisible()
+  await expect(page.getByText('✓ 22 passed')).toBeVisible()
   // The lanes do not begin against the buttons above them.
   const buttons = (await page.getByRole('button', { name: 'Open the result' }).boundingBox())!
   const lanes = (await page.locator('.lanes').boundingBox())!
@@ -86,7 +86,7 @@ test('a version that is wrong in one way is found, and the run ends', async () =
       .map((badge) => badge.textContent),
   )
   expect(clipped, 'statuses cut off at the edge of their lane').toEqual([])
-  await expect(page.getByText('✕ 1 failed')).toBeVisible()
+  await expect(page.getByText('✕ 2 failed')).toBeVisible()
   await expect(page.locator('.note', { hasText: 'Points given back.' })).toBeVisible()
 })
 
@@ -124,13 +124,13 @@ test('the result shows what did not match, with the request and the answer besid
   // The list of cases is a list of lines, not a column of single letters: each is as wide
   // as the list itself. (It once was not, and no unit test could see it.)
   const items = page.getByRole('navigation', { name: 'Cases' }).locator('.it')
-  expect(await items.count()).toBe(20)
+  expect(await items.count()).toBe(24)
   for (const item of await items.all()) {
     expect((await item.boundingBox())!.width).toBeGreaterThan(250)
   }
 
   await expect(page.getByRole('heading', { name: /What was wrong with double-earn/ })).toBeVisible()
-  await expect(page.getByText('The other 19 cases pass a partner with this bug.')).toBeVisible()
+  await expect(page.getByText('The other 22 cases pass a partner with this bug.')).toBeVisible()
 })
 
 test('the right version passes everything, and says so', async () => {
@@ -138,8 +138,8 @@ test('the right version passes everything, and says so', async () => {
   // The radio itself is drawn as nothing; what a visitor presses is its label.
   await page.locator('label.vopt', { hasText: /^correct/ }).click()
   await expect(page.getByRole('radio', { name: /^correct/ })).toBeChecked()
-  await page.getByRole('button', { name: 'Run 20 cases' }).click()
-  await expect(page.getByRole('heading', { name: 'All 20 cases passed' })).toBeVisible({
+  await page.getByRole('button', { name: 'Run 24 cases' }).click()
+  await expect(page.getByRole('heading', { name: 'All 24 cases passed' })).toBeVisible({
     timeout: 60_000,
   })
   await expect(page.locator('.note', { hasText: 'Points given back.' })).toBeVisible()
@@ -150,13 +150,13 @@ test('the history lists both runs, newest first, and opens one', async () => {
   const rows = page.locator('.run-row')
   await expect(rows).toHaveCount(2)
   await expect(rows.nth(0)).toContainText('correct')
-  await expect(rows.nth(0)).toContainText('All 20 passed')
+  await expect(rows.nth(0)).toContainText('All 24 passed')
   await expect(rows.nth(1)).toContainText('double-earn')
-  await expect(rows.nth(1)).toContainText('1 failed')
+  await expect(rows.nth(1)).toContainText('2 failed')
 
   await rows.nth(1).click()
   await expect(page).toHaveURL(resultUrl)
-  await expect(page.getByRole('heading', { name: '1 of 20 cases did not pass' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '2 of 24 cases did not pass' })).toBeVisible()
 })
 
 test('a case can be opened by its address, and survives a reload', async () => {
@@ -181,7 +181,7 @@ test('a page that does not exist says so', async () => {
 test('one case can be picked, and only that case is run', async () => {
   await page.getByRole('link', { name: 'Run', exact: true }).click()
   await page.getByRole('button', { name: 'None' }).click()
-  await expect(page.getByText('0 of 20 chosen')).toBeVisible()
+  await expect(page.getByText('0 of 24 chosen')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Run 0 cases' })).toBeDisabled()
 
   // The groups start folded: no case is on the page until its group is opened.
@@ -193,8 +193,8 @@ test('one case can be picked, and only that case is run', async () => {
     .getByRole('checkbox', { name: /Earning twice with one reference adds the points once/ })
     .check()
   await page.getByRole('button', { name: 'Hide the earn cases' }).click()
-  await expect(page.getByText('1 of 4')).toBeVisible() // earn, folded, still says what is chosen
-  await expect(page.getByText('1 of 20 chosen')).toBeVisible()
+  await expect(page.getByText('1 of 5')).toBeVisible() // earn, folded, still says what is chosen
+  await expect(page.getByText('1 of 24 chosen')).toBeVisible()
   // Its group is partly chosen, which the box shows as neither on nor off.
   const group = page.getByRole('checkbox', { name: /^earn\b/ })
   expect(await group.evaluate((box: HTMLInputElement) => box.indeterminate)).toBe(true)

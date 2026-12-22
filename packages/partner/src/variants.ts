@@ -27,10 +27,12 @@ export interface Behaviour {
   validatesPoints: boolean
   /** Includes `tier` in a member. */
   returnsTier: boolean
-  /** Refuses a redemption larger than the balance. */
-  guardsRedeem: boolean
+  /** Never lets a balance go below zero: not by a redemption, nor by undoing an earn that was spent. */
+  guardsBalance: boolean
   /** Refuses to reverse a transaction that has been reversed. */
   reversesOnce: boolean
+  /** Refuses to reverse a reversal. */
+  refusesReversals: boolean
   /** Answers an unknown member with an RFC 9457 problem, not plain text. */
   explainsUnknownMember: boolean
   /** Answers a balance read within the runner's timeout. */
@@ -46,8 +48,9 @@ const CORRECT: Behaviour = {
   movesExactPoints: true,
   validatesPoints: true,
   returnsTier: true,
-  guardsRedeem: true,
+  guardsBalance: true,
   reversesOnce: true,
+  refusesReversals: true,
   explainsUnknownMember: true,
   answersBalancePromptly: true,
 }
@@ -64,8 +67,9 @@ export const VARIANTS = {
   'off-by-one': bug('movesExactPoints'),
   'unvalidated-points': bug('validatesPoints'),
   'missing-tier': bug('returnsTier'),
-  overdraws: bug('guardsRedeem'),
+  overdraws: bug('guardsBalance'),
   'double-reversal': bug('reversesOnce'),
+  'reverses-reversals': bug('refusesReversals'),
   'plain-errors': bug('explainsUnknownMember'),
   'slow-balance': bug('answersBalancePromptly'),
 } as const satisfies Record<string, Behaviour>

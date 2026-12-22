@@ -18,7 +18,7 @@ interface Props {
   problem: string | null
   /** What takes the place of the cases once a run has begun. */
   aside?: ReactNode
-  /** Whether the groups start open. They start folded: twenty cases are a long form. */
+  /** Whether the groups start open. They start folded: the cases make a long form. */
   defaultOpen?: boolean
 }
 
