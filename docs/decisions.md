@@ -416,9 +416,9 @@ What keeps that safe:
   failing starts still count. An IPv6 address is counted by its /64 (14
   October): counted one by one, a machine handed a /64 could start every
   session from a new address, and a security review found it.
-- **A start from another site's page is refused** (14 October). Every other
-  write needs the cookie, which `Lax` keeps off other sites' requests; starting
-  needs nothing, so any page could have spent its visitors' five starts. A
+- **A start from another site's page is refused** (14 October; every write
+  since decision 45). The other writes need the cookie, which `Lax` keeps off
+  other sites' requests; starting needs nothing, so any page could have spent its visitors' five starts. A
   `Sec-Fetch-Site` of `cross-site` or `same-site` is refused, and so is an
   `Origin` that is not this one when that header is absent. A request with
   neither is not from a page, and a script can send what it likes anyway.
@@ -1009,3 +1009,25 @@ case and opening its result. A page, **For partners**, open without a session, n
 test until the page is changed too; the alternative was a YAML parser in the page for five rows. The worked example's
 timestamp is fixed, so the request it shows would be refused as stale, and the page says so. A visitor still cannot
 test their own API here, by decision now rather than for want of time. Checked in Chrome only.
+
+## 45. The suite has an address of its own, beside its siblings
+
+It was reached at a `workers.dev` address, whose middle part is the Cloudflare account's name and not the
+project's. It is now at `conformance.testbydesign.dev`, as the run dashboard is at `runs.testbydesign.dev`, and the
+reference partner, whose address the Connection page shows, is at `points-partner.testbydesign.dev`. Both are
+custom domains named in the two `wrangler.toml` files.
+
+The move changed what the browser counts as another site. `workers.dev` is on the public suffix list, so every
+other host was a different site and `SameSite=Lax` kept the session cookie off its requests. Every host under
+`testbydesign.dev` is one site, so a page on the hub or the dashboard could have sent the visitor's cookie with a
+`POST`. Only starting a session was guarded against that. A test sent the other three writes as a sibling's page
+would, and the first one spent the single showing of the signing secret; the guard now stands in front of every
+`POST`.
+
+The suite's old `workers.dev` address still answers, so links made before the move work. The partner's is off:
+nothing linked to it, and the suite reaches the partner through a service binding.
+
+**Cost.** Two addresses serve the suite until the old one is switched off, and a session started at one is not
+known at the other, because the cookie belongs to a host. A sibling host can still set a cookie for the whole of
+`testbydesign.dev`, so whoever controls one could put a visitor into a session that is not theirs; what they could
+do there is press Run on a demo.

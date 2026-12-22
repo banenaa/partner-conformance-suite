@@ -7,7 +7,7 @@ went red, and the message it gave. Every break was reverted after its run.
 When this was last counted, on 8 October 2026, every test in the repository but one had been made to fail by at
 least one row below (the exception is named under "The page"): the 106 in `packages/partner`, the 19 in
 `packages/cases`, the 127 in `packages/api` and the 262 in `packages/ui`. That count has not been redone since,
-and there are now 131 in `packages/api` and 366 in `packages/ui`. The seven tests of `App.tsx` written later
+and there are now 138 in `packages/api` and 366 in `packages/ui`. The seven tests of `App.tsx` written later
 that day had no row until "The page as a whole". A new test is not done until it has a row too.
 
 ## Reference partner
@@ -1096,3 +1096,11 @@ ignores-signature to fail it`.
   instead of after it changes nothing a client sees: Hono keeps headers set
   early and puts them on the response when it is made. It was tried and the
   test stayed green, which is right, so it has no row.
+
+## Every write, from a sibling host
+
+| #   | Mutation                                            | Caught by                                                                               | Failure                                                                                             |
+| --- | --------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 745 | Only starting a session guarded, as before the move | sessions: refuses every other write from a sibling’s page, though its cookie came along | `/session/secret: expected 200 to be 403`                                                           |
+| 746 | The guard on every write but a lane's next step     | the same                                                                                | `/runs/r/lanes/l/next: expected 404 to be 403`                                                      |
+| 747 | `same-site` let through                             | the same, and refuses a start from another site’s page, and charges it nothing          | `/session/secret: expected 200 to be 403`; `{"sec-fetch-site":"same-site"}: expected 201 to be 403` |

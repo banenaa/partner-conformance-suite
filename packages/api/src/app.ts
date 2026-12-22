@@ -29,27 +29,30 @@ app.use('*', async (c, next) => {
 app.get('/cases', listCases)
 app.get('/versions', listVersions)
 /**
- * Starting a session is refused to other sites' pages.
+ * Every write is refused to other origins' pages.
  *
- * Every other write needs the session cookie, which `SameSite=Lax` keeps off
- * other sites' requests (decision 21). Starting one needs nothing, so any page
- * could POST here from its visitors' browsers and spend their five starts an
- * hour. A browser says where a request came from in `Sec-Fetch-Site`; one too
- * old to send it still sends `Origin` on a cross-site POST. A request with
- * neither is not from a browser page, and a script could send anything anyway.
+ * Starting a session needs no cookie, so any page could POST here from its
+ * visitors' browsers and spend their five starts an hour. The other writes
+ * need the session cookie, which `SameSite=Lax` keeps off other sites'
+ * requests (decision 21), but not off a page on another testbydesign.dev host:
+ * that is the same site (decision 45). A browser says where a request came
+ * from in `Sec-Fetch-Site`; one too old to send it still sends `Origin` on a
+ * cross-origin POST. A request with neither is not from a browser page, and a
+ * script could send anything anyway.
  */
-const fromThisSite: MiddlewareHandler<Env> = async (c, next) => {
+const fromThisOrigin: MiddlewareHandler<Env> = async (c, next) => {
   const site = c.req.header('sec-fetch-site')
   const origin = c.req.header('origin')
   const elsewhere =
     site === 'cross-site' ||
     site === 'same-site' ||
     (site === undefined && origin !== undefined && origin !== new URL(c.req.url).origin)
-  if (elsewhere) return c.json({ error: 'start a session from this site' }, 403)
+  if (elsewhere) return c.json({ error: 'send this from the suite’s own page' }, 403)
   await next()
 }
 
-app.post('/sessions', fromThisSite, startSession)
+app.post('*', fromThisOrigin)
+app.post('/sessions', startSession)
 app.get('/session', requireSession, getSession)
 app.post('/session/secret', requireSession, revealSecret)
 
