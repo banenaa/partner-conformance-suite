@@ -158,6 +158,8 @@ helper that is held to the same vector. Neither side imports the other.
 duplication to anyone who has not read this entry. The provider's signer, when
 it is built, will be a third, and will be held to the same vector.
 
+_Later:_ it is built, in `packages/api`, and is held to that vector.
+
 ## 8. The reference partner keeps its secrets as given
 
 Each tenant's signing secret is stored as received. This package plays the
@@ -596,6 +598,11 @@ answers `404` from this Worker for now, and will fall through to the page once
 there is one. The page and the API are deployed together, so there is no preview
 of one without the other.
 
+_Later:_ both exist. The page came with decision 29, and a path outside `/api` is
+now the page's. Since decision 45 the site has siblings under the same domain, which
+the browser counts as the same site, so `SameSite=Lax` alone no longer keeps them
+out; a check on every `POST` does.
+
 ## 28. The API names its own addresses and sends its own security headers
 
 Two small things the page needs from the API, made before the page exists.
@@ -612,6 +619,7 @@ the API returns is text a partner wrote (decision 22), and an answer that
 belongs to one session must not sit in a shared cache. The page's own headers
 will come in a `_headers` file shipped with it, because the Worker does not
 touch the files it serves as assets; none exists yet.
+_Later:_ it exists, `packages/ui/public/_headers` (decision 29).
 
 **Cost.** The address shown is the one the runner builds, but the request does
 not travel over the public internet to it: it goes through a service binding
@@ -660,6 +668,9 @@ bundle is about 150 kB, 49 kB compressed, almost all of it React. And the page
 was checked in one browser (Chromium, desktop and 375 and 320 px wide) and with
 tests that render it to a string; nothing yet drives it in a real browser on
 every change — that is the end-to-end stage.
+
+_Later:_ `route.ts` has a pattern for one run's result, and for one case of it
+(decision 33), and the page is driven in a real browser on every change (decision 38).
 
 ## 30. The page learns what a case is from the API, and nothing about how it is built
 
@@ -712,6 +723,9 @@ by another run can hold this one up for minutes. Reading a case's request and
 what came back is not built yet, so a red case in the summary can be named but
 not opened. Run against the local Workers a whole run takes under two seconds, so
 the running state can only be watched with `slow-balance`, whose cases time out.
+
+_Later:_ a run has an address and a red case can be opened (decision 33), and the
+history lists the session's runs and links to each (decisions 36 and 37).
 
 ## 32. What was wrong with a version is served from a copy of the table, and a test holds the copy to it
 
@@ -766,6 +780,8 @@ needs to reproduce the request, but the choice is the server's allowlist and not
 page's. A result can be opened only with the session that made the run, which lasts
 a day, and nothing lists past runs yet. The 20 cases are 20 links in one list, and
 on a phone that list is a long scroll below the evidence.
+
+_Later:_ the history lists a session's past runs (decisions 36 and 37).
 
 ## 34. The build is held to the page's policy, and the Run button stays where it can be pressed
 

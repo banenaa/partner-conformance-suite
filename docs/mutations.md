@@ -814,7 +814,7 @@ and also by the test that compares the rows with the spec.
 end-to-end suite in Chrome (the suite rebuilds the page and starts the stack every time). Each turned a
 test red, and the one that went red first is the one named. The tests run in order and stop at the first
 failure, so a break is shown to reach the test named and no later one. Every one of the 14 end-to-end tests
-is reached by some break here.
+there were at the time is reached by some break here.
 
 Two of these are the mistakes that no unit test saw. The font allowance removed from the policy is the
 `data:` font the policy refused, caught here by the browser's own complaint. And the rule that makes controls

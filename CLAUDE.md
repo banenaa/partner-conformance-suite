@@ -16,6 +16,8 @@ packages/spec      the Points Partner API (OpenAPI)
 packages/partner   a reference partner implementing it — Worker + D1
 packages/cases     the conformance cases and their matchers
 packages/api       the provider's side: sessions, runs, signer and runner
+packages/ui        the page, built with Vite and served by packages/api
+packages/e2e       the page driven in a real browser against the real stack
 ```
 
 ## Non-negotiables
@@ -36,7 +38,7 @@ not.
 system. If it imported the provider's signer, or the provider imported the
 partner's verifier, a shared mistake would agree with itself and every test
 would pass. The partner's verifier is held to the standard's published test
-vector instead, and the provider's signer will be held to the same one — see [decision 7](docs/decisions.md#7-the-partners-verifier-is-pinned-to-the-standard-not-to-our-signer).
+vector instead, and the provider's signer is held to the same one — see [decision 7](docs/decisions.md#7-the-partners-verifier-is-pinned-to-the-standard-not-to-our-signer).
 
 **4. Guards live in the statement, uniqueness lives in an index.** Never move
 points by reading a balance and writing a new one; never rely on a lookup to
@@ -74,7 +76,7 @@ describes it. Every decision states its cost.
 ## Commands
 
 ```bash
-pnpm verify        # what CI runs: format, lint (code + spec), types, leak, tests
+pnpm verify        # what CI's main job runs: format, lint (code + spec), types, leak, tests, the page's build
 pnpm dev:partner   # the reference partner on :8788
 pnpm check:variants  # every case against every version, held to docs/variants.md
 pnpm check:leak    # the vocabulary tripwire alone
