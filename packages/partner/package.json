@@ -12,7 +12,7 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "hono": "^4.13.21"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.10.1",
